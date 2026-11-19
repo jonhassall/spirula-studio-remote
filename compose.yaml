@@ -1,0 +1,33 @@
+services:
+  spirula-gui:
+    build:
+      context: .
+    image: spirula-remote-gui:local
+    container_name: spirula-remote-gui
+    restart: unless-stopped
+    runtime: nvidia
+    shm_size: 2gb
+    ports:
+      # Localhost only: use SSH forwarding to access it remotely.
+      - '127.0.0.1:8080:8080'
+    environment:
+      TZ: Europe/London
+      PASSWD: ${GUI_PASSWORD:?Set GUI_PASSWORD in .env}
+      NVIDIA_DRIVER_CAPABILITIES: all
+      VIDEO_PORT: ${VIDEO_PORT:-DFP}
+      SELKIES_ENABLE_BASIC_AUTH: 'true'
+      SELKIES_ENABLE_HTTPS: 'true'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      # Must match the dataset location on your Docker HOST.
+      - ${SPIRULA_DATA_DIR:?Set SPIRULA_DATA_DIR in .env}:/workspace
+      - spirula_gui_home:/home/ubuntu
+
+volumes:
+  spirula_gui_home:
