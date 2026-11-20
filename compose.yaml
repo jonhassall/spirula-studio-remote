@@ -9,7 +9,7 @@ services:
     shm_size: 2gb
     ports:
       # Localhost only by default; GUI_PUBLIC_PORT exposes this on all interfaces.
-      - '${GUI_PUBLIC_PORT:-127.0.0.1:8080}:8080'
+      - "${GUI_PUBLIC_PORT:-127.0.0.1:8080}:8080"
     environment:
       TZ: Europe/London
       PASSWD: ${GUI_PASSWORD:?Set GUI_PASSWORD in .env}
@@ -17,8 +17,10 @@ services:
       SELKIES_BASIC_AUTH_PASSWORD: ${GUI_PASSWORD:?Set GUI_PASSWORD in .env}
       NVIDIA_DRIVER_CAPABILITIES: all
       VIDEO_PORT: ${VIDEO_PORT:-DFP}
-      SELKIES_ENABLE_BASIC_AUTH: 'true'
-      SELKIES_ENABLE_HTTPS: 'true'
+      SELKIES_ENABLE_BASIC_AUTH: "true"
+      SELKIES_ENABLE_HTTPS: "true"
+    group_add:
+      - "1001"
     deploy:
       resources:
         reservations:
