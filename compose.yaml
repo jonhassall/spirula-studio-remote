@@ -8,11 +8,13 @@ services:
     runtime: nvidia
     shm_size: 2gb
     ports:
-      # Localhost only: use SSH forwarding to access it remotely.
-      - '127.0.0.1:8080:8080'
+      # Localhost only by default; GUI_PUBLIC_PORT exposes this on all interfaces.
+      - '${GUI_PUBLIC_PORT:-127.0.0.1:8080}:8080'
     environment:
       TZ: Europe/London
       PASSWD: ${GUI_PASSWORD:?Set GUI_PASSWORD in .env}
+      SELKIES_BASIC_AUTH_USER: ${GUI_USERNAME:-spirula}
+      SELKIES_BASIC_AUTH_PASSWORD: ${GUI_PASSWORD:?Set GUI_PASSWORD in .env}
       NVIDIA_DRIVER_CAPABILITIES: all
       VIDEO_PORT: ${VIDEO_PORT:-DFP}
       SELKIES_ENABLE_BASIC_AUTH: 'true'

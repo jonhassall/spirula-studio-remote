@@ -27,7 +27,11 @@ nano .env
 ```
 
 Set `SPIRULA_DATA_DIR` to an **absolute host path** where the current Docker
-container's datasets live. Set a strong `GUI_PASSWORD`. Then:
+container's datasets live. Set a strong `GUI_PASSWORD` and, if desired, change
+`GUI_USERNAME` (defaults to `spirula`). To expose the GUI publicly, uncomment
+`GUI_PUBLIC_PORT=6767`; this binds host port 6767 on all network interfaces to
+the GUI's container port 8080. Leave it commented for localhost-only access.
+Then:
 
 ```bash
 docker compose build
@@ -40,15 +44,15 @@ modules. Container build also needs to pull the CLI image and Selkies image.
 
 ## Connect securely
 
-From your laptop, connect through SSH:
+By default, connect from your laptop through SSH:
 
 ```bash
 ssh -L 8080:localhost:8080 user@your-ubuntu-server
 ```
 
 Browse to **https://localhost:8080**. HTTPS uses a self-signed certificate by
-default, so there will be a trust warning. Log in as `ubuntu` with the
-`GUI_PASSWORD` value from `.env`. Double-click **Spirula Studio**, or open a
+default, so there will be a trust warning. Log in with `GUI_USERNAME` (default
+`spirula`) and the `GUI_PASSWORD` value from `.env`. Double-click **Spirula Studio**, or open a
 terminal in the remote desktop and run:
 
 ```bash
@@ -58,9 +62,10 @@ spirula
 Open a dataset under `/workspace` and use the **Batch** screen to create a
 visual queue.
 
-Keep port 8080 bound to 127.0.0.1 as in the supplied Compose file. Do not
-publish this GUI directly to the public internet; use SSH forwarding or a
-proper HTTPS-authenticated reverse proxy with access controls.
+The optional `GUI_PUBLIC_PORT` setting publishes the GUI on all host network
+interfaces. Only enable it when the host firewall and network access controls
+are configured appropriately; otherwise use SSH forwarding or a
+HTTPS-authenticated reverse proxy.
 
 ## Diagnostics
 
