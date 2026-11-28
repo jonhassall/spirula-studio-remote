@@ -31,6 +31,9 @@ container's datasets live. Set a strong `GUI_PASSWORD` and, if desired, change
 `GUI_USERNAME` (defaults to `spirula`). To expose the GUI publicly, uncomment
 `GUI_PUBLIC_PORT=6767`; this binds host port 6767 on all network interfaces to
 the GUI's container port 8080. Leave it commented for localhost-only access.
+The Compose file defaults `RENDER_GID` to `992`; if `getent group render` on
+the Docker host reports a different numeric ID, set `RENDER_GID` in `.env` to
+that ID so the desktop can access the GPU render device.
 Then:
 
 ```bash
