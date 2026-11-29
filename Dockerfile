@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y git ca-certific
  && /opt/splat-repair/core/.venv/bin/python -c 'import torch, gsplat, simple_lama_inpainting; assert torch.version.cuda == "12.8"' \
  && cd /opt/splat-repair/app \
  && npm ci \
- && npx electron --version \
+ && npx electron --no-sandbox --version \
  && npm run build
 
 # NVIDIA OpenGL + Vulkan desktop with browser streaming.
