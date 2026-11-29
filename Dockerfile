@@ -7,6 +7,9 @@ FROM nvidia/cuda:12.8.1-devel-ubuntu24.04 AS cuda-source
 FROM python:3.12-slim-bookworm AS splat-repair-build
 COPY --from=node-source /usr/local/ /usr/local/
 RUN apt-get update && apt-get install --no-install-recommends -y git ca-certificates \
+      libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
+      libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
+      libxfixes3 libxrandr2 libgbm1 libasound2 libgtk-3-0 \
  && rm -rf /var/lib/apt/lists/* \
  && git clone --depth 1 https://github.com/NicolasDrum/splat-repair.git /opt/splat-repair \
  && python3.12 -m venv /opt/splat-repair/core/.venv \
@@ -16,7 +19,9 @@ RUN apt-get update && apt-get install --no-install-recommends -y git ca-certific
  && /opt/splat-repair/core/.venv/bin/pip install --no-cache-dir --no-deps simple-lama-inpainting==0.1.2 \
  && /opt/splat-repair/core/.venv/bin/python -c 'import torch, gsplat, simple_lama_inpainting; assert torch.version.cuda == "12.8"' \
  && cd /opt/splat-repair/app \
- && npm ci && npm run build
+ && npm ci \
+ && npx electron --version \
+ && npm run build
 
 # NVIDIA OpenGL + Vulkan desktop with browser streaming.
 FROM ghcr.io/selkies-project/selkies-glx-desktop:26.04
