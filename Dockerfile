@@ -2,6 +2,22 @@
 # Reuse the pinned Spirula Vulkan executable from the user's current image.
 FROM dakord/spirula-studio:latest AS spirula-source
 
+FROM node:22-bookworm-slim AS node-source
+FROM nvidia/cuda:12.8.1-devel-ubuntu24.04 AS cuda-source
+FROM python:3.12-slim-bookworm AS splat-repair-build
+COPY --from=node-source /usr/local/ /usr/local/
+RUN apt-get update && apt-get install --no-install-recommends -y git ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && git clone --depth 1 https://github.com/NicolasDrum/splat-repair.git /opt/splat-repair \
+ && python3.12 -m venv /opt/splat-repair/core/.venv \
+ && /opt/splat-repair/core/.venv/bin/pip install --no-cache-dir -r /opt/splat-repair/core/requirements.txt \
+ && /opt/splat-repair/core/.venv/bin/pip install --no-cache-dir torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128 \
+ && /opt/splat-repair/core/.venv/bin/pip install --no-cache-dir ninja packaging jaxtyping rich typing_extensions gsplat==1.5.3 pillow opencv-python-headless fire \
+ && /opt/splat-repair/core/.venv/bin/pip install --no-cache-dir --no-deps simple-lama-inpainting==0.1.2 \
+ && /opt/splat-repair/core/.venv/bin/python -c 'import torch, gsplat, simple_lama_inpainting; assert torch.version.cuda == "12.8"' \
+ && cd /opt/splat-repair/app \
+ && npm ci && npm run build
+
 # NVIDIA OpenGL + Vulkan desktop with browser streaming.
 FROM ghcr.io/selkies-project/selkies-glx-desktop:26.04
 
@@ -9,11 +25,18 @@ USER 0
 SHELL ["/bin/sh", "-c"]
 
 COPY --from=spirula-source /opt/spirula /opt/spirula
+COPY --from=splat-repair-build /usr/local/ /usr/local/
+COPY --from=splat-repair-build /opt/splat-repair /opt/splat-repair
+COPY --from=cuda-source /usr/local/cuda-12.8 /usr/local/cuda-12.8
 
 # Runtime libraries for the prebuilt Vulkan GUI, and FFmpeg for video input.
 RUN apt-get update \
  && apt-get install --no-install-recommends -y \
       libvulkan1 libopengl0 libgl1 libglx0 libegl1 libgomp1 ffmpeg \
+      libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
+      libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
+      libxfixes3 libxrandr2 libgbm1 libasound2t64 libgtk-3-0 \
+      gcc-13 g++-13 \
  && rm -rf /var/lib/apt/lists/* \
  && ln -s /opt/spirula/spirula /usr/local/bin/spirula \
  && ldd /opt/spirula/spirula > /tmp/spirula-ldd.txt \
@@ -29,10 +52,28 @@ RUN apt-get update \
       'Terminal=false' \
       'Categories=Graphics;' \
       > /home/ubuntu/Desktop/Spirula-Studio.desktop \
- && chmod +x /home/ubuntu/Desktop/Spirula-Studio.desktop \
+ && printf '%s\n' \
+      '#!/bin/sh' \
+      'cd /opt/splat-repair/app || exit 1' \
+      'exec ./node_modules/.bin/electron . --no-sandbox "$@"' \
+      > /usr/local/bin/splat-repair \
+ && printf '%s\n' \
+      '[Desktop Entry]' \
+      'Type=Application' \
+      'Name=Splat Repair' \
+      'Comment=Gaussian splat editor' \
+      'Exec=/usr/local/bin/splat-repair' \
+      'Terminal=false' \
+      'Categories=Graphics;' \
+      > /home/ubuntu/Desktop/Splat-Repair.desktop \
+ && chmod +x /usr/local/bin/splat-repair /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
 
-ENV NVIDIA_DRIVER_CAPABILITIES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=all \
+    CUDA_HOME=/usr/local/cuda-12.8 \
+    CC=gcc-13 \
+    CXX=g++-13 \
+    PATH=/usr/local/cuda-12.8/bin:$PATH
 
 # IMPORTANT: Keep the base image's Selkies startup / services.
 USER 1000

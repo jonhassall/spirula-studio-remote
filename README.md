@@ -9,6 +9,11 @@ oblaQ's custom COLMAP binary or the original image's SSH setup. Spirula's
 native Vulkan tools and the GUI are included in the Spirula binary; FFmpeg is
 installed for input video processing.
 
+The image also includes [Splat Repair](https://github.com/NicolasDrum/splat-repair),
+an editor for repairing Gaussian splats. The image includes its Deep Fill
+dependencies and CUDA toolkit. Upstream does not currently test Linux, so
+operation in this desktop is experimental.
+
 ## Requirements
 
 - Ubuntu NVIDIA host with recent NVIDIA graphics-capable driver.
@@ -65,6 +70,17 @@ spirula
 Open a dataset under `/workspace` and use the **Batch** screen to create a
 visual queue.
 
+To edit a splat, double-click **Splat Repair** on the desktop or run
+`splat-repair` in a terminal. Open and save files under `/workspace` to use
+the mounted dataset directory. The editor requires working WebGPU support in
+the remote desktop. Electron runs with its Chromium sandbox disabled in this
+container.
+
+Deep Fill requires a compatible NVIDIA GPU and driver. On first use gsplat
+compiles its CUDA extension, and the inpainting model may need to download
+weights; allow extra time and network access. The image and build are much
+larger because they include PyTorch and the CUDA toolkit.
+
 The optional `GUI_PUBLIC_PORT` setting publishes the GUI on all host network
 interfaces. Only enable it when the host firewall and network access controls
 are configured appropriately; otherwise use SSH forwarding or a
@@ -96,3 +112,4 @@ verified with your specific GPU model and cloud-provider configuration.
 - Spirula: https://github.com/harry7557558/spirula-studio
 - Existing image: https://github.com/ftalijic/SpirulaStudio
 - Selkies GLX: https://github.com/selkies-project/docker-selkies-glx-desktop
+- Splat Repair: https://github.com/NicolasDrum/splat-repair
