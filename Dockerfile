@@ -70,8 +70,26 @@ RUN apt-get update \
       'Exec=/usr/local/bin/splat-repair' \
       'Terminal=false' \
       'Categories=Graphics;' \
-      > /home/ubuntu/Desktop/Splat-Repair.desktop \
- && chmod +x /usr/local/bin/splat-repair /home/ubuntu/Desktop/*.desktop \
+      > /usr/share/applications/splat-repair.desktop \
+ && cp /usr/share/applications/splat-repair.desktop /home/ubuntu/Desktop/Splat-Repair.desktop \
+ && printf '%s\n' \
+      '#!/bin/sh' \
+      'mkdir -p "$HOME/Desktop"' \
+      'if [ ! -e "$HOME/Desktop/Splat-Repair.desktop" ]; then' \
+      '  cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"' \
+      '  chmod +x "$HOME/Desktop/Splat-Repair.desktop"' \
+      'fi' \
+      > /usr/local/bin/install-splat-repair-shortcut \
+ && mkdir -p /etc/xdg/autostart \
+ && printf '%s\n' \
+      '[Desktop Entry]' \
+      'Type=Application' \
+      'Name=Install Splat Repair shortcut' \
+      'Exec=/usr/local/bin/install-splat-repair-shortcut' \
+      'Terminal=false' \
+      'NoDisplay=true' \
+      > /etc/xdg/autostart/splat-repair-shortcut.desktop \
+ && chmod +x /usr/local/bin/splat-repair /usr/local/bin/install-splat-repair-shortcut /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
 
 ENV NVIDIA_DRIVER_CAPABILITIES=all \

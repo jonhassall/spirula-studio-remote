@@ -74,7 +74,9 @@ To edit a splat, double-click **Splat Repair** on the desktop or run
 `splat-repair` in a terminal. Open and save files under `/workspace` to use
 the mounted dataset directory. The editor requires working WebGPU support in
 the remote desktop. Electron runs with its Chromium sandbox disabled in this
-container.
+container. The shortcut is added at desktop login, including when an existing
+home volume is reused. If needed, run `install-splat-repair-shortcut` in the
+remote desktop terminal to add it immediately.
 
 Deep Fill requires a compatible NVIDIA GPU and driver. On first use gsplat
 compiles its CUDA extension, and the inpainting model may need to download
