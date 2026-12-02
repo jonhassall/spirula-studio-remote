@@ -39,6 +39,9 @@ the GUI's container port 8080. Leave it commented for localhost-only access.
 The Compose file defaults `RENDER_GID` to `992`; if `getent group render` on
 the Docker host reports a different numeric ID, set `RENDER_GID` in `.env` to
 that ID so the desktop can access the GPU render device.
+Set `SPIRULA_DATA_GID` to the numeric group ID that owns `SPIRULA_DATA_DIR`
+(`stat -c %g /path/to/your/data` on the host). This lets the Ubuntu desktop
+user write to the mounted `/workspace` directory without changing its owner.
 Then:
 
 ```bash

@@ -22,6 +22,8 @@ services:
     group_add:
       # Match the host's render group (check with: getent group render).
       - "${RENDER_GID:-992}"
+      # Match the group that owns SPIRULA_DATA_DIR so the desktop can write to /workspace.
+      - "${SPIRULA_DATA_GID:?Set SPIRULA_DATA_GID to the group ID that owns SPIRULA_DATA_DIR}"
     deploy:
       resources:
         reservations:
