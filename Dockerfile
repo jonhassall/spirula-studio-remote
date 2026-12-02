@@ -1,6 +1,18 @@
 # syntax=docker/dockerfile:1
-# Reuse the pinned Spirula Vulkan executable from the user's current image.
-FROM dakord/spirula-studio:latest AS spirula-source
+# Pin to the latest official Spirula Studio Linux Vulkan release.
+FROM debian:bookworm-slim AS spirula-source
+ARG SPIRULA_VERSION=2026.11.27
+ARG SPIRULA_SHA256=83c15a7e660f583a017f7203f1ae9a1368130f0b807c3764db0bcb7afe74e348
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y ca-certificates curl unzip \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL "https://github.com/harry7557558/spirula-studio/releases/download/v${SPIRULA_VERSION}/spirula-${SPIRULA_VERSION}-ubuntu-vulkan-x86_64.zip" -o /tmp/spirula.zip \
+ && echo "${SPIRULA_SHA256}  /tmp/spirula.zip" | sha256sum -c - \
+ && mkdir -p /opt/spirula \
+ && unzip -q /tmp/spirula.zip -d /opt/spirula \
+ && chmod +x /opt/spirula/spirula \
+ && printf 'v%s\n' "${SPIRULA_VERSION}" > /opt/spirula/VERSION \
+ && rm /tmp/spirula.zip
 
 FROM node:22-bookworm-slim AS node-source
 FROM nvidia/cuda:12.8.1-devel-ubuntu24.04 AS cuda-source

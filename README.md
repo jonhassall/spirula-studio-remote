@@ -1,8 +1,10 @@
 # Spirula Studio GUI in your browser (NVIDIA / Ubuntu / Docker)
 
-This is an **experimental, untested-on-your-hardware** image that copies the
-prebuilt Spirula Vulkan executable out of `dakord/spirula-studio:latest` and
-runs it within the Selkies GLX Desktop image.
+This is an **experimental, untested-on-your-hardware** image that downloads a
+version-pinned Spirula Studio Linux Vulkan release from
+[the official GitHub releases](https://github.com/harry7557558/spirula-studio/releases)
+and runs it within the Selkies GLX Desktop image. The release archive SHA-256
+is checked during the build.
 
 It is separate from your existing Spirula CLI container. It does not copy
 oblaQ's custom COLMAP binary or the original image's SSH setup. Spirula's
@@ -121,9 +123,11 @@ verified with your specific GPU model and cloud-provider configuration.
 
 ## Update Spirula Studio and keep your files
 
-The Dockerfile reads `dakord/spirula-studio:latest` as its Spirula binary
-source. To fetch the current `latest` image, rebuild the GUI image with
-`--pull`, then recreate the GUI container:
+The Dockerfile pins Spirula Studio to v2026.11.27 and verifies its official
+Linux Vulkan archive checksum. This avoids relying on the older
+`dakord/spirula-studio:latest` image. To update later, change `SPIRULA_VERSION`
+and `SPIRULA_SHA256` in the Dockerfile to the new release and its matching
+archive checksum, then rebuild and recreate the GUI container:
 
 ```bash
 docker compose build --pull spirula-gui
