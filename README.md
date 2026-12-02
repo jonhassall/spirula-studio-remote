@@ -45,7 +45,7 @@ user write to the mounted `/workspace` directory without changing its owner.
 Then:
 
 ```bash
-docker compose build
+docker compose build --pull
 docker compose up -d
 docker compose logs -f spirula-gui
 ```
@@ -118,3 +118,19 @@ verified with your specific GPU model and cloud-provider configuration.
 - Existing image: https://github.com/ftalijic/SpirulaStudio
 - Selkies GLX: https://github.com/selkies-project/docker-selkies-glx-desktop
 - Splat Repair: https://github.com/NicolasDrum/splat-repair
+
+## Update Spirula Studio and keep your files
+
+The Dockerfile reads `dakord/spirula-studio:latest` as its Spirula binary
+source. To fetch the current `latest` image, rebuild the GUI image with
+`--pull`, then recreate the GUI container:
+
+```bash
+docker compose build --pull spirula-gui
+docker compose up -d --force-recreate --no-deps spirula-gui
+```
+
+These commands keep the `spirula_gui_home` volume and the host directory
+mounted at `/workspace`. They do not remove either volume or its files. The
+desktop shortcuts are refreshed at login, including when the existing home
+volume is reused.

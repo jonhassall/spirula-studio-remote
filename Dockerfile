@@ -56,7 +56,7 @@ RUN apt-get update \
       'Exec=/usr/local/bin/spirula' \
       'Terminal=false' \
       'Categories=Graphics;' \
-      > /home/ubuntu/Desktop/Spirula-Studio.desktop \
+      > /usr/share/applications/spirula-studio.desktop \
  && printf '%s\n' \
       '#!/bin/sh' \
       'cd /opt/splat-repair/app || exit 1' \
@@ -71,26 +71,31 @@ RUN apt-get update \
       'Terminal=false' \
       'Categories=Graphics;' \
       > /usr/share/applications/splat-repair.desktop \
+ && cp /usr/share/applications/spirula-studio.desktop /home/ubuntu/Desktop/Spirula-Studio.desktop \
  && cp /usr/share/applications/splat-repair.desktop /home/ubuntu/Desktop/Splat-Repair.desktop \
  && printf '%s\n' \
       '#!/bin/sh' \
       'mkdir -p "$HOME/Desktop"' \
-      'if [ ! -e "$HOME/Desktop/Splat-Repair.desktop" ]; then' \
-      '  cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"' \
-      '  chmod +x "$HOME/Desktop/Splat-Repair.desktop"' \
-      'fi' \
+      'cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"' \
+      'cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"' \
+      'chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop"' \
       > /usr/local/bin/install-splat-repair-shortcut \
  && mkdir -p /etc/xdg/autostart \
  && printf '%s\n' \
       '[Desktop Entry]' \
       'Type=Application' \
-      'Name=Install Splat Repair shortcut' \
+      'Name=Install desktop shortcuts' \
       'Exec=/usr/local/bin/install-splat-repair-shortcut' \
       'Terminal=false' \
       'NoDisplay=true' \
       > /etc/xdg/autostart/splat-repair-shortcut.desktop \
  && chmod +x /usr/local/bin/splat-repair /usr/local/bin/install-splat-repair-shortcut /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
+
+# Electron may install its binary on first launch if the build-stage binary
+# was not included by the upstream package. Let the desktop user populate only
+# Electron's own distribution directory under the otherwise root-owned app.
+RUN chown -R 1000:1000 /opt/splat-repair/app/node_modules/electron
 
 ENV NVIDIA_DRIVER_CAPABILITIES=all \
     CUDA_HOME=/usr/local/cuda-12.8 \
