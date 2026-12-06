@@ -1,0 +1,50 @@
+# New VM setup
+
+Run this on a fresh Ubuntu VM from an account with `sudo` access. Docker,
+NVIDIA drivers, and NVIDIA Container Toolkit should already be installed and
+configured. This updates Ubuntu packages, creates `dockeruser`, clones this
+public repository, configures the GUI login, builds the image, and starts it.
+
+```bash
+sudo apt-get update
+sudo apt-get upgrade -y
+sudo apt-get install -y git
+
+sudo useradd --create-home --shell /bin/bash --groups docker dockeruser
+
+sudo -u dockeruser -H bash <<'SETUP'
+set -e
+git clone https://github.com/jonhassall/spirula-studio-remote.git "$HOME/spirula-studio-remote"
+mkdir -p "$HOME/spirula-data"
+cd "$HOME/spirula-studio-remote"
+
+DATA_GID="$(stat -c '%g' "$HOME/spirula-data")"
+RENDER_GID="$(getent group render | cut -d: -f3)"
+RENDER_GID="${RENDER_GID:-992}"
+cat > .env <<EOF
+GUI_USERNAME=spirula
+GUI_PASSWORD=potato123
+SPIRULA_DATA_DIR=$HOME/spirula-data
+SPIRULA_DATA_GID=$DATA_GID
+RENDER_GID=$RENDER_GID
+VIDEO_PORT=DFP
+EOF
+
+docker compose build --pull
+docker compose up -d
+docker compose ps
+SETUP
+```
+
+The GUI listens on the VM's localhost at port 8080. From your own computer,
+open an SSH tunnel (replace `VM_USER` and `VM_HOST` with your VM SSH login):
+
+```bash
+ssh -L 8080:localhost:8080 VM_USER@VM_HOST
+```
+
+Then browse to **https://localhost:8080** and sign in with username `spirula`
+and password `potato123`. The browser will show a warning because the GUI uses
+a self-signed HTTPS certificate. Put datasets in
+`/home/dockeruser/spirula-data`; that directory is mounted in the desktop at
+`/workspace`.
