@@ -85,13 +85,6 @@ RUN apt-get update \
       > /usr/share/applications/splat-repair.desktop \
  && cp /usr/share/applications/spirula-studio.desktop /home/ubuntu/Desktop/Spirula-Studio.desktop \
  && cp /usr/share/applications/splat-repair.desktop /home/ubuntu/Desktop/Splat-Repair.desktop \
- && printf '%s\n' \
-      '#!/bin/sh' \
-      'mkdir -p "$HOME/Desktop"' \
-      'cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"' \
-      'cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"' \
-      'chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop"' \
-      > /usr/local/bin/install-splat-repair-shortcut \
  && mkdir -p /etc/xdg/autostart \
  && printf '%s\n' \
       '[Desktop Entry]' \
@@ -101,8 +94,43 @@ RUN apt-get update \
       'Terminal=false' \
       'NoDisplay=true' \
       > /etc/xdg/autostart/splat-repair-shortcut.desktop \
- && chmod +x /usr/local/bin/splat-repair /usr/local/bin/install-splat-repair-shortcut /home/ubuntu/Desktop/*.desktop \
+ && chmod +x /usr/local/bin/splat-repair /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
+
+RUN cat > /usr/local/bin/install-splat-repair-shortcut <<'EOF'
+#!/bin/sh
+set -eu
+
+target=/home/ubuntu/Documents/documents_mapped
+shortcut="$HOME/Desktop/documents_mapped"
+places="$HOME/.local/share/user-places.xbel"
+href=file:///home/ubuntu/Documents/documents_mapped
+
+mkdir -p "$HOME/Desktop" "$HOME/.local/share"
+cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"
+cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"
+chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop"
+
+if [ -L "$shortcut" ]; then
+    if [ "$(readlink "$shortcut")" != "$target" ]; then
+        ln -sfn "$target" "$shortcut"
+    fi
+elif [ ! -e "$shortcut" ]; then
+    ln -s "$target" "$shortcut"
+fi
+
+if [ ! -f "$places" ]; then
+    cat > "$places" <<'XBEL'
+<?xml version="1.0" encoding="UTF-8"?>
+<xbel version="1.0">
+  <bookmark href="file:///home/ubuntu/Documents/documents_mapped"><title>documents_mapped</title></bookmark>
+</xbel>
+XBEL
+elif ! grep -Fq "$href" "$places" && grep -q '</xbel>' "$places"; then
+    sed -i '\|</xbel>|i\  <bookmark href="file:///home/ubuntu/Documents/documents_mapped"><title>documents_mapped</title></bookmark>' "$places"
+fi
+EOF
+RUN chmod +x /usr/local/bin/install-splat-repair-shortcut
 
 # Electron may install its binary on first launch if the build-stage binary
 # was not included by the upstream package. Let the desktop user populate only

@@ -43,7 +43,11 @@ the Docker host reports a different numeric ID, set `RENDER_GID` in `.env` to
 that ID so the desktop can access the GPU render device.
 Set `SPIRULA_DATA_GID` to the numeric group ID that owns `SPIRULA_DATA_DIR`
 (`stat -c %g /path/to/your/data` on the host). This lets the Ubuntu desktop
-user write to the mounted `/workspace` directory without changing its owner.
+user write to the mounted `Documents/documents_mapped` directory without
+changing its owner. The host directory's group must have write and execute
+permission, and files you need to edit must be group-writable. The mounted
+folder is also linked from the desktop and Dolphin Places when the desktop
+session starts.
 Then:
 
 ```bash
@@ -72,16 +76,17 @@ terminal in the remote desktop and run:
 spirula
 ```
 
-Open a dataset under `/workspace` and use the **Batch** screen to create a
-visual queue.
+Open a dataset under `~/Documents/documents_mapped` and use the **Batch** screen
+to create a visual queue.
 
 To edit a splat, double-click **Splat Repair** on the desktop or run
-`splat-repair` in a terminal. Open and save files under `/workspace` to use
-the mounted dataset directory. The editor requires working WebGPU support in
-the remote desktop. Electron runs with its Chromium sandbox disabled in this
-container. The shortcut is added at desktop login, including when an existing
-home volume is reused. If needed, run `install-splat-repair-shortcut` in the
-remote desktop terminal to add it immediately.
+`splat-repair` in a terminal. Open and save files under
+`~/Documents/documents_mapped` to use the mounted dataset directory. The editor
+requires working WebGPU support in the remote desktop. Electron runs with its
+Chromium sandbox disabled in this container. The shortcuts are added at desktop
+login, including when an existing home volume is reused. If needed, run
+`install-splat-repair-shortcut` in the remote desktop terminal to add them
+immediately.
 
 Deep Fill requires a compatible NVIDIA GPU and driver. On first use gsplat
 compiles its CUDA extension, and the inpainting model may need to download
@@ -135,6 +140,6 @@ docker compose up -d --force-recreate --no-deps spirula-gui
 ```
 
 These commands keep the `spirula_gui_home` volume and the host directory
-mounted at `/workspace`. They do not remove either volume or its files. The
-desktop shortcuts are refreshed at login, including when the existing home
-volume is reused.
+mounted at `~/Documents/documents_mapped`. They do not remove either volume or
+its files. The desktop shortcuts are refreshed at login, including when the
+existing home volume is reused.

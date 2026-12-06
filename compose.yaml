@@ -22,7 +22,7 @@ services:
     group_add:
       # Match the host's render group (check with: getent group render).
       - "${RENDER_GID:-992}"
-      # Match the group that owns SPIRULA_DATA_DIR so the desktop can write to /workspace.
+      # Match the group that owns SPIRULA_DATA_DIR so the desktop can write to documents_mapped.
       - "${SPIRULA_DATA_GID:?Set SPIRULA_DATA_GID to the group ID that owns SPIRULA_DATA_DIR}"
     deploy:
       resources:
@@ -32,9 +32,11 @@ services:
               count: 1
               capabilities: [gpu]
     volumes:
-      # Must match the dataset location on your Docker HOST.
-      - ${SPIRULA_DATA_DIR:?Set SPIRULA_DATA_DIR in .env}:/workspace
       - spirula_gui_home:/home/ubuntu
+      # Must match the dataset location on your Docker HOST.
+      - type: bind
+        source: ${SPIRULA_DATA_DIR:?Set SPIRULA_DATA_DIR in .env}
+        target: /home/ubuntu/Documents/documents_mapped
 
 volumes:
   spirula_gui_home:

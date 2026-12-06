@@ -47,4 +47,7 @@ Then browse to **https://localhost:8080** and sign in with username `spirula`
 and password `potato123`. The browser will show a warning because the GUI uses
 a self-signed HTTPS certificate. Put datasets in
 `/home/dockeruser/spirula-data`; that directory is mounted in the desktop at
-`/workspace`.
+`/home/ubuntu/Documents/documents_mapped` and is linked from the desktop and
+Dolphin Places. The host directory is owned by `dockeruser` (UID 1000), so the
+desktop user can write to it; for other host directories, ensure the group
+configured by `SPIRULA_DATA_GID` has write and execute permission.
