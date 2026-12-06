@@ -97,11 +97,16 @@ RUN apt-get update \
       'Categories=Graphics;' \
       > /usr/share/applications/splat-repair.desktop \
  && printf '%s\n' \
+      '#!/bin/sh' \
+      'umask 077' \
+      'exec /opt/rclone-ui/app/AppRun "$@"' \
+      > /usr/local/bin/rclone-ui \
+ && printf '%s\n' \
       '[Desktop Entry]' \
       'Type=Application' \
       'Name=Rclone UI' \
       'Comment=Manage cloud storage remotes and transfers' \
-      'Exec=/opt/rclone-ui/app/AppRun' \
+      'Exec=/usr/local/bin/rclone-ui' \
       'Terminal=false' \
       'Categories=Network;FileTransfer;' \
       > /usr/share/applications/rclone-ui.desktop \
@@ -117,7 +122,7 @@ RUN apt-get update \
       'Terminal=false' \
       'NoDisplay=true' \
       > /etc/xdg/autostart/splat-repair-shortcut.desktop \
- && chmod +x /usr/local/bin/splat-repair /home/ubuntu/Desktop/*.desktop \
+ && chmod +x /usr/local/bin/splat-repair /usr/local/bin/rclone-ui /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
 
 RUN cat > /usr/local/bin/install-splat-repair-shortcut <<'EOF'
@@ -130,10 +135,12 @@ places="$HOME/.local/share/user-places.xbel"
 href=file:///home/ubuntu/Documents/documents_mapped
 
 mkdir -p "$HOME/Desktop" "$HOME/.local/share"
-mkdir -p "$HOME/.config/rclone"
-chmod 700 "$HOME/.config/rclone"
-if [ -f "$HOME/.config/rclone/rclone.conf" ]; then
-    chmod 600 "$HOME/.config/rclone/rclone.conf"
+app_config_dir="$HOME/.local/share/com.rclone.ui"
+rclone_config_dir="$app_config_dir/configs/default"
+mkdir -p "$rclone_config_dir"
+chmod 700 "$app_config_dir" "$app_config_dir/configs" "$rclone_config_dir"
+if [ -f "$rclone_config_dir/rclone.conf" ]; then
+    chmod 600 "$rclone_config_dir/rclone.conf"
 fi
 cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"
 cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"
