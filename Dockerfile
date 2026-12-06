@@ -38,9 +38,6 @@ RUN apt-get update && apt-get install --no-install-recommends -y git ca-certific
 # NVIDIA OpenGL + Vulkan desktop with browser streaming.
 FROM ghcr.io/selkies-project/selkies-glx-desktop:26.04
 
-ARG RCLONE_UI_VERSION=3.7.7
-ARG RCLONE_UI_SHA256=81ba913b168b301343ff8d2b3338b7534481b07c24ff8e09a783d85833997fb0
-
 USER 0
 SHELL ["/bin/sh", "-c"]
 
@@ -56,11 +53,8 @@ RUN apt-get update \
       libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
       libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
       libxfixes3 libxrandr2 libgbm1 libasound2t64 libgtk-3-0 \
-      gcc-13 g++-13 curl \
- && curl -fsSL "https://github.com/rclone/rclone-ui/releases/download/v${RCLONE_UI_VERSION}/Rclone.UI_amd64.deb" -o /tmp/rclone-ui.deb \
- && echo "${RCLONE_UI_SHA256}  /tmp/rclone-ui.deb" | sha256sum -c - \
- && apt-get install --no-install-recommends -y /tmp/rclone-ui.deb \
- && rm -rf /var/lib/apt/lists/* /tmp/rclone-ui.deb \
+      gcc-13 g++-13 \
+ && rm -rf /var/lib/apt/lists/* \
  && ln -s /opt/spirula/spirula /usr/local/bin/spirula \
  && ldd /opt/spirula/spirula > /tmp/spirula-ldd.txt \
  && cat /tmp/spirula-ldd.txt \
@@ -89,23 +83,8 @@ RUN apt-get update \
       'Terminal=false' \
       'Categories=Graphics;' \
       > /usr/share/applications/splat-repair.desktop \
- && printf '%s\n' \
-      '#!/bin/sh' \
-      'umask 077' \
-      'exec "/usr/bin/Rclone UI" "$@"' \
-      > /usr/local/bin/rclone-ui \
- && printf '%s\n' \
-      '[Desktop Entry]' \
-      'Type=Application' \
-      'Name=Rclone UI' \
-      'Comment=Manage cloud storage remotes and transfers' \
-      'Exec=/usr/local/bin/rclone-ui' \
-      'Terminal=false' \
-      'Categories=Network;FileTransfer;' \
-      > /usr/share/applications/rclone-ui.desktop \
  && cp /usr/share/applications/spirula-studio.desktop /home/ubuntu/Desktop/Spirula-Studio.desktop \
  && cp /usr/share/applications/splat-repair.desktop /home/ubuntu/Desktop/Splat-Repair.desktop \
- && cp /usr/share/applications/rclone-ui.desktop /home/ubuntu/Desktop/Rclone-UI.desktop \
  && mkdir -p /etc/xdg/autostart \
  && printf '%s\n' \
       '[Desktop Entry]' \
@@ -115,7 +94,7 @@ RUN apt-get update \
       'Terminal=false' \
       'NoDisplay=true' \
       > /etc/xdg/autostart/splat-repair-shortcut.desktop \
- && chmod +x /usr/local/bin/splat-repair /usr/local/bin/rclone-ui /home/ubuntu/Desktop/*.desktop \
+ && chmod +x /usr/local/bin/splat-repair /home/ubuntu/Desktop/*.desktop \
  && chown -R 1000:1000 /home/ubuntu/Desktop
 
 RUN cat > /usr/local/bin/install-splat-repair-shortcut <<'EOF'
@@ -128,17 +107,9 @@ places="$HOME/.local/share/user-places.xbel"
 href=file:///home/ubuntu/Documents/documents_mapped
 
 mkdir -p "$HOME/Desktop" "$HOME/.local/share"
-app_config_dir="$HOME/.local/share/com.rclone.ui"
-rclone_config_dir="$app_config_dir/configs/default"
-mkdir -p "$rclone_config_dir"
-chmod 700 "$app_config_dir" "$app_config_dir/configs" "$rclone_config_dir"
-if [ -f "$rclone_config_dir/rclone.conf" ]; then
-    chmod 600 "$rclone_config_dir/rclone.conf"
-fi
 cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"
 cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"
-cp /usr/share/applications/rclone-ui.desktop "$HOME/Desktop/Rclone-UI.desktop"
-chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop" "$HOME/Desktop/Rclone-UI.desktop"
+chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop"
 
 if [ -L "$shortcut" ]; then
     if [ "$(readlink "$shortcut")" != "$target" ]; then
