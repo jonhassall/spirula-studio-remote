@@ -16,6 +16,7 @@ sudo -u dockeruser -H bash <<'SETUP'
 set -e
 git clone https://github.com/jonhassall/spirula-studio-remote.git "$HOME/spirula-studio-remote"
 mkdir -p "$HOME/documents_mapped"
+chmod 2770 "$HOME/documents_mapped"
 cd "$HOME/spirula-studio-remote"
 
 DATA_GID="$(stat -c '%g' "$HOME/documents_mapped")"
@@ -48,6 +49,7 @@ and password `potato123`. The browser will show a warning because the GUI uses
 a self-signed HTTPS certificate. Put datasets in
 `/home/dockeruser/documents_mapped`; that directory is mounted in the desktop at
 `/home/ubuntu/Documents/documents_mapped` and is linked from the desktop and
-Dolphin Places. The host directory is owned by `dockeruser` (UID 1000), so the
-desktop user can write to it; for other host directories, ensure the group
-configured by `SPIRULA_DATA_GID` has write and execute permission.
+Dolphin Places. The host directory is group-writable with its setgid bit set,
+and the desktop user joins the group configured by `SPIRULA_DATA_GID`. For
+other host directories, ensure that group has write and execute permission and
+that files the desktop must edit are group-writable.
