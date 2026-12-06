@@ -15,16 +15,16 @@ sudo useradd --create-home --shell /bin/bash --groups docker dockeruser
 sudo -u dockeruser -H bash <<'SETUP'
 set -e
 git clone https://github.com/jonhassall/spirula-studio-remote.git "$HOME/spirula-studio-remote"
-mkdir -p "$HOME/spirula-data"
+mkdir -p "$HOME/documents_mapped"
 cd "$HOME/spirula-studio-remote"
 
-DATA_GID="$(stat -c '%g' "$HOME/spirula-data")"
+DATA_GID="$(stat -c '%g' "$HOME/documents_mapped")"
 RENDER_GID="$(getent group render | cut -d: -f3)"
 RENDER_GID="${RENDER_GID:-992}"
 cat > .env <<EOF
 GUI_USERNAME=spirula
 GUI_PASSWORD=potato123
-SPIRULA_DATA_DIR=$HOME/spirula-data
+SPIRULA_DATA_DIR=$HOME/documents_mapped
 SPIRULA_DATA_GID=$DATA_GID
 RENDER_GID=$RENDER_GID
 VIDEO_PORT=DFP
@@ -46,7 +46,7 @@ ssh -L 8080:localhost:8080 VM_USER@VM_HOST
 Then browse to **https://localhost:8080** and sign in with username `spirula`
 and password `potato123`. The browser will show a warning because the GUI uses
 a self-signed HTTPS certificate. Put datasets in
-`/home/dockeruser/spirula-data`; that directory is mounted in the desktop at
+`/home/dockeruser/documents_mapped`; that directory is mounted in the desktop at
 `/home/ubuntu/Documents/documents_mapped` and is linked from the desktop and
 Dolphin Places. The host directory is owned by `dockeruser` (UID 1000), so the
 desktop user can write to it; for other host directories, ensure the group
