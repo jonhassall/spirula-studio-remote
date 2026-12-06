@@ -38,6 +38,9 @@ RUN apt-get update && apt-get install --no-install-recommends -y git ca-certific
 # NVIDIA OpenGL + Vulkan desktop with browser streaming.
 FROM ghcr.io/selkies-project/selkies-glx-desktop:26.04
 
+ARG RCLONE_UI_VERSION=3.7.7
+ARG RCLONE_UI_SHA256=11b26fdcc456586e02eaa8ba1c0f2d448b9fffc4ed0c7bbc9b43e6c8cd580f27
+
 USER 0
 SHELL ["/bin/sh", "-c"]
 
@@ -53,8 +56,17 @@ RUN apt-get update \
       libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 \
       libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
       libxfixes3 libxrandr2 libgbm1 libasound2t64 libgtk-3-0 \
-      gcc-13 g++-13 \
+      gcc-13 g++-13 curl \
  && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /opt/rclone-ui \
+ && curl -fsSL "https://github.com/rclone/rclone-ui/releases/download/v${RCLONE_UI_VERSION}/Rclone.UI_amd64.AppImage" -o /tmp/rclone-ui.AppImage \
+ && echo "${RCLONE_UI_SHA256}  /tmp/rclone-ui.AppImage" | sha256sum -c - \
+ && chmod +x /tmp/rclone-ui.AppImage \
+ && cd /opt/rclone-ui \
+ && /tmp/rclone-ui.AppImage --appimage-extract \
+ && mv squashfs-root app \
+ && rm /tmp/rclone-ui.AppImage \
+ && cd / \
  && ln -s /opt/spirula/spirula /usr/local/bin/spirula \
  && ldd /opt/spirula/spirula > /tmp/spirula-ldd.txt \
  && cat /tmp/spirula-ldd.txt \
@@ -83,8 +95,18 @@ RUN apt-get update \
       'Terminal=false' \
       'Categories=Graphics;' \
       > /usr/share/applications/splat-repair.desktop \
+ && printf '%s\n' \
+      '[Desktop Entry]' \
+      'Type=Application' \
+      'Name=Rclone UI' \
+      'Comment=Manage cloud storage remotes and transfers' \
+      'Exec=/opt/rclone-ui/app/AppRun' \
+      'Terminal=false' \
+      'Categories=Network;FileTransfer;' \
+      > /usr/share/applications/rclone-ui.desktop \
  && cp /usr/share/applications/spirula-studio.desktop /home/ubuntu/Desktop/Spirula-Studio.desktop \
  && cp /usr/share/applications/splat-repair.desktop /home/ubuntu/Desktop/Splat-Repair.desktop \
+ && cp /usr/share/applications/rclone-ui.desktop /home/ubuntu/Desktop/Rclone-UI.desktop \
  && mkdir -p /etc/xdg/autostart \
  && printf '%s\n' \
       '[Desktop Entry]' \
@@ -109,7 +131,8 @@ href=file:///home/ubuntu/Documents/documents_mapped
 mkdir -p "$HOME/Desktop" "$HOME/.local/share"
 cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"
 cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"
-chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop"
+cp /usr/share/applications/rclone-ui.desktop "$HOME/Desktop/Rclone-UI.desktop"
+chmod +x "$HOME/Desktop/Spirula-Studio.desktop" "$HOME/Desktop/Splat-Repair.desktop" "$HOME/Desktop/Rclone-UI.desktop"
 
 if [ -L "$shortcut" ]; then
     if [ "$(readlink "$shortcut")" != "$target" ]; then

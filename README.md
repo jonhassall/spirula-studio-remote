@@ -16,6 +16,10 @@ an editor for repairing Gaussian splats. The image includes its Deep Fill
 dependencies and CUDA toolkit. Upstream does not currently test Linux, so
 operation in this desktop is experimental.
 
+The desktop also includes the official [Rclone UI](https://github.com/rclone/rclone-ui)
+for managing cloud remotes and transfers. It is pinned to v3.7.7 and its
+published AppImage SHA-256 is checked during the build.
+
 ## Requirements
 
 - Ubuntu NVIDIA host with recent NVIDIA graphics-capable driver.
@@ -88,6 +92,13 @@ login, including when an existing home volume is reused. If needed, run
 `install-splat-repair-shortcut` in the remote desktop terminal to add them
 immediately.
 
+To manage cloud storage, open **Rclone UI** from the desktop or application
+menu. Its Rclone configuration is stored in `~/.config/rclone` in the
+persistent `spirula_gui_home` volume, so configured remotes remain available
+after rebuilding or recreating the container. The app runs as the desktop user
+and can browse the existing `~/Documents/documents_mapped` directory for local
+transfer operations.
+
 Deep Fill requires a compatible NVIDIA GPU and driver. On first use gsplat
 compiles its CUDA extension, and the inpainting model may need to download
 weights; allow extra time and network access. The image and build are much
@@ -138,6 +149,10 @@ archive checksum, then rebuild and recreate the GUI container:
 docker compose build --pull spirula-gui
 docker compose up -d --force-recreate --no-deps spirula-gui
 ```
+
+Rclone UI is pinned separately with `RCLONE_UI_VERSION` and
+`RCLONE_UI_SHA256` in the Dockerfile. Update both together to use another
+official release.
 
 These commands keep the `spirula_gui_home` volume and the host directory
 mounted at `~/Documents/documents_mapped`. They do not remove either volume or
