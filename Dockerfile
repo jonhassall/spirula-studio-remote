@@ -65,6 +65,7 @@ RUN apt-get update \
  && cd /opt/rclone-ui \
  && /tmp/rclone-ui.AppImage --appimage-extract \
  && mv squashfs-root app \
+ && chmod -R a+rX /opt/rclone-ui/app \
  && rm /tmp/rclone-ui.AppImage \
  && cd / \
  && ln -s /opt/spirula/spirula /usr/local/bin/spirula \
@@ -129,6 +130,11 @@ places="$HOME/.local/share/user-places.xbel"
 href=file:///home/ubuntu/Documents/documents_mapped
 
 mkdir -p "$HOME/Desktop" "$HOME/.local/share"
+mkdir -p "$HOME/.config/rclone"
+chmod 700 "$HOME/.config/rclone"
+if [ -f "$HOME/.config/rclone/rclone.conf" ]; then
+    chmod 600 "$HOME/.config/rclone/rclone.conf"
+fi
 cp /usr/share/applications/spirula-studio.desktop "$HOME/Desktop/Spirula-Studio.desktop"
 cp /usr/share/applications/splat-repair.desktop "$HOME/Desktop/Splat-Repair.desktop"
 cp /usr/share/applications/rclone-ui.desktop "$HOME/Desktop/Rclone-UI.desktop"

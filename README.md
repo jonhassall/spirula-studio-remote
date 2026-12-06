@@ -95,9 +95,11 @@ immediately.
 To manage cloud storage, open **Rclone UI** from the desktop or application
 menu. Its Rclone configuration is stored in `~/.config/rclone` in the
 persistent `spirula_gui_home` volume, so configured remotes remain available
-after rebuilding or recreating the container. The app runs as the desktop user
-and can browse the existing `~/Documents/documents_mapped` directory for local
-transfer operations.
+after rebuilding or recreating the container. The configuration directory is
+restricted to the desktop user, and an existing `rclone.conf` is set to mode
+600 by the login shortcut installer. The app runs as the desktop user and can
+browse the existing `~/Documents/documents_mapped` directory for local transfer
+operations.
 
 Deep Fill requires a compatible NVIDIA GPU and driver. On first use gsplat
 compiles its CUDA extension, and the inpainting model may need to download
