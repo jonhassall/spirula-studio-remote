@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y git ca-certific
 FROM ghcr.io/selkies-project/selkies-glx-desktop:26.04
 
 ARG RCLONE_UI_VERSION=3.7.7
-ARG RCLONE_UI_SHA256=11b26fdcc456586e02eaa8ba1c0f2d448b9fffc4ed0c7bbc9b43e6c8cd580f27
+ARG RCLONE_UI_SHA256=81ba913b168b301343ff8d2b3338b7534481b07c24ff8e09a783d85833997fb0
 
 USER 0
 SHELL ["/bin/sh", "-c"]
@@ -57,17 +57,10 @@ RUN apt-get update \
       libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
       libxfixes3 libxrandr2 libgbm1 libasound2t64 libgtk-3-0 \
       gcc-13 g++-13 curl \
- && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /opt/rclone-ui \
- && curl -fsSL "https://github.com/rclone/rclone-ui/releases/download/v${RCLONE_UI_VERSION}/Rclone.UI_amd64.AppImage" -o /tmp/rclone-ui.AppImage \
- && echo "${RCLONE_UI_SHA256}  /tmp/rclone-ui.AppImage" | sha256sum -c - \
- && chmod +x /tmp/rclone-ui.AppImage \
- && cd /opt/rclone-ui \
- && /tmp/rclone-ui.AppImage --appimage-extract \
- && mv squashfs-root app \
- && chmod -R a+rX /opt/rclone-ui/app \
- && rm /tmp/rclone-ui.AppImage \
- && cd / \
+ && curl -fsSL "https://github.com/rclone/rclone-ui/releases/download/v${RCLONE_UI_VERSION}/Rclone.UI_amd64.deb" -o /tmp/rclone-ui.deb \
+ && echo "${RCLONE_UI_SHA256}  /tmp/rclone-ui.deb" | sha256sum -c - \
+ && apt-get install --no-install-recommends -y /tmp/rclone-ui.deb \
+ && rm -rf /var/lib/apt/lists/* /tmp/rclone-ui.deb \
  && ln -s /opt/spirula/spirula /usr/local/bin/spirula \
  && ldd /opt/spirula/spirula > /tmp/spirula-ldd.txt \
  && cat /tmp/spirula-ldd.txt \
@@ -99,7 +92,7 @@ RUN apt-get update \
  && printf '%s\n' \
       '#!/bin/sh' \
       'umask 077' \
-      'exec /opt/rclone-ui/app/AppRun "$@"' \
+      'exec "/usr/bin/Rclone UI" "$@"' \
       > /usr/local/bin/rclone-ui \
  && printf '%s\n' \
       '[Desktop Entry]' \

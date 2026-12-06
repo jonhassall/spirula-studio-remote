@@ -18,7 +18,8 @@ operation in this desktop is experimental.
 
 The desktop also includes the official [Rclone UI](https://github.com/rclone/rclone-ui)
 for managing cloud remotes and transfers. It is pinned to v3.7.7 and its
-published AppImage SHA-256 is checked during the build.
+official Linux package SHA-256 is checked during the build; apt installs the
+package's declared runtime dependencies.
 
 ## Requirements
 
