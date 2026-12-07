@@ -9,6 +9,7 @@ public repository, configures the GUI login, builds the image, and starts it.
 sudo apt-get update
 sudo apt-get upgrade -y
 sudo apt-get install -y git
+sudo apt-get install -y btop nvtop vnstat atop
 
 sudo useradd --create-home --shell /bin/bash --groups docker dockeruser
 
@@ -25,6 +26,7 @@ RENDER_GID="${RENDER_GID:-992}"
 cat > .env <<EOF
 GUI_USERNAME=spirula
 GUI_PASSWORD=potato123
+GUI_PUBLIC_PORT=127.0.0.1:8080
 SPIRULA_DATA_DIR=$HOME/documents_mapped
 SPIRULA_DATA_GID=$DATA_GID
 RENDER_GID=$RENDER_GID
@@ -37,8 +39,9 @@ docker compose ps
 SETUP
 ```
 
-The GUI listens on the VM's localhost at port 8080. From your own computer,
-open an SSH tunnel (replace `VM_USER` and `VM_HOST` with your VM SSH login):
+`GUI_PUBLIC_PORT` defaults to `127.0.0.1:8080`, keeping the GUI on the VM's
+localhost at port 8080. From your own computer, open an SSH tunnel (replace
+`VM_USER` and `VM_HOST` with your VM SSH login):
 
 ```bash
 ssh -L 8080:localhost:8080 VM_USER@VM_HOST
@@ -50,6 +53,9 @@ a self-signed HTTPS certificate. Put datasets in
 `/home/dockeruser/documents_mapped`; that directory is mounted in the desktop at
 `/home/ubuntu/Documents/documents_mapped` and is linked from the desktop and
 Dolphin Places. The host directory is group-writable with its setgid bit set,
-and the desktop user joins the group configured by `SPIRULA_DATA_GID`. For
+and the desktop user joins the group configured by `SPIRULA_DATA_GID`. The
+container also repairs ownership and permissions on `/home/ubuntu/Documents`
+at every start, including when it reuses a persistent home volume, so the
+desktop user can create files there as well as inside `documents_mapped`. For
 other host directories, ensure that group has write and execute permission and
 that files the desktop must edit are group-writable.

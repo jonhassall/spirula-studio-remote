@@ -144,4 +144,8 @@ ENV NVIDIA_DRIVER_CAPABILITIES=all \
     PATH=/usr/local/cuda-12.8/bin:$PATH
 
 # IMPORTANT: Keep the base image's Selkies startup / services.
+COPY --chmod=755 container-entrypoint.sh /usr/local/bin/spirula-container-entrypoint
+USER 0
+RUN install -d -o 1000 -g 1000 -m 2770 /home/ubuntu/Documents
 USER 1000
+ENTRYPOINT ["/usr/local/bin/spirula-container-entrypoint"]

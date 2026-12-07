@@ -1,0 +1,6 @@
+services:
+  spirula-gui:
+    volumes:
+      - type: bind
+        source: /mnt/ssd/spirula
+        target: /home/ubuntu/Documents/spirula-ssd

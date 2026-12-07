@@ -47,7 +47,9 @@ user write to the mounted `Documents/documents_mapped` directory without
 changing its owner. The host directory's group must have write and execute
 permission, and files you need to edit must be group-writable. The mounted
 folder is also linked from the desktop and Dolphin Places when the desktop
-session starts.
+session starts. At container startup, the image also makes sure
+`/home/ubuntu/Documents` itself is owned by the desktop user and writable.
+This is reapplied when an existing `spirula_gui_home` volume is reused.
 Then:
 
 ```bash
