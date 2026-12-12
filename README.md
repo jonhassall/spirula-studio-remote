@@ -1,10 +1,10 @@
 # Spirula Studio GUI in your browser (NVIDIA / Ubuntu / Docker)
 
-This is an **experimental, untested-on-your-hardware** image that downloads a
-version-pinned Spirula Studio Linux Vulkan release from
+This is an **experimental, untested-on-your-hardware** image that downloads the
+latest Spirula Studio Linux Vulkan release from
 [the official GitHub releases](https://github.com/harry7557558/spirula-studio/releases)
-and runs it within the Selkies GLX Desktop image. The release archive SHA-256
-is checked during the build.
+and runs it within the Selkies GLX Desktop image. The build checks the release
+archive against the SHA-256 digest published by GitHub.
 
 It is separate from your existing Spirula CLI container. It does not copy
 oblaQ's custom COLMAP binary or the original image's SSH setup. Spirula's
@@ -57,7 +57,7 @@ changing a symlink alone does not retarget an existing container.
 Then:
 
 ```bash
-docker compose build --pull
+docker compose build --pull --no-cache spirula-gui
 docker compose up -d
 docker compose logs -f spirula-gui
 ```
@@ -134,18 +134,18 @@ verified with your specific GPU model and cloud-provider configuration.
 
 ## Update Spirula Studio and keep your files
 
-The Dockerfile pins Spirula Studio to v2026.11.27 and verifies its official
-Linux Vulkan archive checksum. This avoids relying on the older
-`dakord/spirula-studio:latest` image. To update later, change `SPIRULA_VERSION`
-and `SPIRULA_SHA256` in the Dockerfile to the new release and its matching
-archive checksum, then rebuild and recreate the GUI container:
+Each uncached image build fetches the latest official Spirula Studio release
+and verifies its Linux Vulkan archive using the SHA-256 digest published by
+GitHub. To update Spirula later, rebuild without cache and recreate the GUI
+container:
 
 ```bash
-docker compose build --pull spirula-gui
+docker compose build --pull --no-cache spirula-gui
 docker compose up -d --force-recreate --no-deps spirula-gui
 ```
 
-These commands keep the `spirula_gui_home` volume and the host directory
-mounted at `~/Documents/documents_mapped`. They do not remove either volume or
-its files. The desktop shortcuts are refreshed at login, including when the
-existing home volume is reused.
+The uncached build checks GitHub at build time, so it may take longer. These
+commands keep the `spirula_gui_home` volume and the host directory mounted at
+`~/Documents/documents_mapped`; they do not remove either volume or its files.
+The desktop shortcuts are refreshed at login, including when the existing home
+volume is reused.

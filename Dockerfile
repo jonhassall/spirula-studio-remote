@@ -1,12 +1,16 @@
 # syntax=docker/dockerfile:1
-# Pin to the latest official Spirula Studio Linux Vulkan release.
+# Resolve the latest official Spirula Studio Linux Vulkan release at build time.
 FROM debian:bookworm-slim AS spirula-source
-ARG SPIRULA_VERSION=2026.11.27
-ARG SPIRULA_SHA256=83c15a7e660f583a017f7203f1ae9a1368130f0b807c3764db0bcb7afe74e348
 RUN apt-get update \
- && apt-get install --no-install-recommends -y ca-certificates curl unzip \
+ && apt-get install --no-install-recommends -y ca-certificates curl jq unzip \
  && rm -rf /var/lib/apt/lists/* \
- && curl -fsSL "https://github.com/harry7557558/spirula-studio/releases/download/v${SPIRULA_VERSION}/spirula-${SPIRULA_VERSION}-ubuntu-vulkan-x86_64.zip" -o /tmp/spirula.zip \
+ && release_json="$(curl -fsSL https://api.github.com/repos/harry7557558/spirula-studio/releases/latest)" \
+ && SPIRULA_VERSION="$(printf '%s' "$release_json" | jq -er '.tag_name | ltrimstr("v")')" \
+ && asset_name="spirula-${SPIRULA_VERSION}-ubuntu-vulkan-x86_64.zip" \
+ && asset_url="$(printf '%s' "$release_json" | jq -er --arg name "$asset_name" '.assets[] | select(.name == $name) | .browser_download_url')" \
+ && SPIRULA_SHA256="$(printf '%s' "$release_json" | jq -er --arg name "$asset_name" '.assets[] | select(.name == $name) | .digest | select(startswith("sha256:")) | ltrimstr("sha256:")')" \
+ && printf '%s' "$SPIRULA_SHA256" | grep -Eq '^[0-9a-fA-F]{64}$' \
+ && curl -fsSL "$asset_url" -o /tmp/spirula.zip \
  && echo "${SPIRULA_SHA256}  /tmp/spirula.zip" | sha256sum -c - \
  && mkdir -p /opt/spirula \
  && unzip -q /tmp/spirula.zip -d /opt/spirula \
