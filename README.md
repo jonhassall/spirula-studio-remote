@@ -50,6 +50,10 @@ folder is also linked from the desktop and Dolphin Places when the desktop
 session starts. At container startup, the image also makes sure
 `/home/ubuntu/Documents` itself is owned by the desktop user and writable.
 This is reapplied when an existing `spirula_gui_home` volume is reused.
+Set `SPIRULA_DATA_DIR` to the canonical host directory (for example,
+`/ephemeral/documents_mapped` when `/ephemeral` is mounted). If you change this
+path, recreate the GUI container for Docker to attach the new bind mount;
+changing a symlink alone does not retarget an existing container.
 Then:
 
 ```bash
