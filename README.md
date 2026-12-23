@@ -57,9 +57,9 @@ changing a symlink alone does not retarget an existing container.
 Then:
 
 ```bash
-docker compose build --pull --no-cache spirula-gui
-docker compose up -d
-docker compose logs -f spirula-gui
+docker compose build --progress=plain --pull --no-cache spirula-gui && \
+  docker compose up -d && \
+  docker compose logs -f spirula-gui
 ```
 
 The first start can take longer while Selkies fetches matching NVIDIA Xorg
@@ -111,6 +111,7 @@ docker compose exec spirula-gui nvidia-smi
 docker compose exec spirula-gui vulkaninfo --summary
 docker compose exec spirula-gui glxinfo -B
 docker compose exec spirula-gui spirula --help
+docker compose exec spirula-gui cat /opt/spirula/VERSION
 ```
 
 If `glxinfo` is not installed, the optional diagnostic package is `mesa-utils`.
@@ -140,12 +141,14 @@ GitHub. To update Spirula later, rebuild without cache and recreate the GUI
 container:
 
 ```bash
-docker compose build --pull --no-cache spirula-gui
-docker compose up -d --force-recreate --no-deps spirula-gui
+docker compose build --progress=plain --pull --no-cache spirula-gui && \
+  docker compose up -d --force-recreate --no-deps spirula-gui
 ```
 
-The uncached build checks GitHub at build time, so it may take longer. These
-commands keep the `spirula_gui_home` volume and the host directory mounted at
+The build output prints the selected Spirula release. The `&&` keeps the
+running container unchanged if the build fails. Confirm the installed release
+with `docker compose exec spirula-gui cat /opt/spirula/VERSION`. These commands
+keep the `spirula_gui_home` volume and the host directory mounted at
 `~/Documents/documents_mapped`; they do not remove either volume or its files.
 The desktop shortcuts are refreshed at login, including when the existing home
 volume is reused.

@@ -10,6 +10,7 @@ RUN apt-get update \
  && asset_url="$(printf '%s' "$release_json" | jq -er --arg name "$asset_name" '.assets[] | select(.name == $name) | .browser_download_url')" \
  && SPIRULA_SHA256="$(printf '%s' "$release_json" | jq -er --arg name "$asset_name" '.assets[] | select(.name == $name) | .digest | select(startswith("sha256:")) | ltrimstr("sha256:")')" \
  && printf '%s' "$SPIRULA_SHA256" | grep -Eq '^[0-9a-fA-F]{64}$' \
+ && printf 'Installing Spirula Studio v%s (%s)\n' "$SPIRULA_VERSION" "$asset_name" \
  && curl -fsSL "$asset_url" -o /tmp/spirula.zip \
  && echo "${SPIRULA_SHA256}  /tmp/spirula.zip" | sha256sum -c - \
  && mkdir -p /opt/spirula \
